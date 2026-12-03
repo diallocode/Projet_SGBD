@@ -47,6 +47,19 @@ public class Main1 {
 		}
 		p.close();
 		
+	    // Exécution de la requête jointureDoubleBoucle
+		Operateur cpg = t;
+		Operateur cpd = g;
+		int cg = 3;
+		int cd = 1;
+		JointureDoubleBoucle j = new JointureDoubleBoucle(cpg,cpd,cg,cd);
+		System.out.println("Début de la jointure double boucle");
+		j.open();
+		while((res = j.next())!=null){
+			System.out.println(res);
+		}
+	    j.close();
 	}
+        
 
 }
