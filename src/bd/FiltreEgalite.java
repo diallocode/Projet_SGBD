@@ -1,5 +1,8 @@
 package bd;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+
 public class FiltreEgalite implements Operateur{
 	
 	private Operateur s;
@@ -14,7 +17,7 @@ public class FiltreEgalite implements Operateur{
 	}
 
 	@Override
-	public Tuple next() {
+	public Tuple next() throws IOException {
 		Tuple res = null;
 		while((res=this.s.next())!= null) {
 			if(res.att[this.att]==this.test) {
@@ -25,7 +28,7 @@ public class FiltreEgalite implements Operateur{
 	}
 
 	@Override
-	public void open() {
+	public void open() throws FileNotFoundException {
 		this.s.open();
 	}
 

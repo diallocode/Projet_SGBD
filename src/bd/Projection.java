@@ -1,5 +1,8 @@
 package bd;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+
 public class Projection implements Operateur{
 
     private Operateur sources;
@@ -13,13 +16,13 @@ public class Projection implements Operateur{
     
 
     @Override
-    public void open() {
+    public void open() throws FileNotFoundException {
         this.sources.open();
     }
 
 
     @Override
-    public Tuple next() {
+    public Tuple next() throws IOException {
         Tuple t = this.sources.next();
         if(t !=null) {
             int i = 0;

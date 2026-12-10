@@ -1,5 +1,8 @@
 package bd;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+
 public class JointureDoubleBoucle implements Operateur {
 
 	private Operateur opg;
@@ -20,7 +23,7 @@ public class JointureDoubleBoucle implements Operateur {
 	}
 
 	@Override
-	public Tuple next() {
+	public Tuple next() throws IOException {
 		while (true) {
 			
 			if (gauche == null) {
@@ -58,7 +61,7 @@ public class JointureDoubleBoucle implements Operateur {
 	}
 
 	@Override
-	public void open() {
+	public void open() throws FileNotFoundException {
 		this.opg.open();
 		this.gauche = null;
 	}

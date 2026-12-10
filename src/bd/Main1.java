@@ -1,8 +1,10 @@
 package bd;
 
+import java.io.IOException;
+
 public class Main1 {
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws IOException {
 		// Création des données
 		TableMemoire r = new TableMemoire(5);
 		r.randomize(500);
@@ -59,6 +61,21 @@ public class Main1 {
 			System.out.println(res);
 		}
 	    j.close();
+
+
+
+		System.out.println("Début de TableDisque");
+		TableDisque d = new TableDisque("fichier", 3);
+		d.randomize(10);
+
+		FullScanDisque ar = new FullScanDisque(d);
+		Operateur oper = ar;
+
+		oper.open();
+		while ((res = oper.next()) != null) {
+			System.out.println(res);
+		}
+		oper.close();
 	}
         
 
