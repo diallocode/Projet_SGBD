@@ -64,7 +64,7 @@ public class Main1 {
 
 
 
-		System.out.println("Début de TableDisque");
+		System.out.println("Début de TableDisque && Fullscandisque");
 		TableDisque d = new TableDisque("fichier", 3);
 		d.randomize(10);
 
@@ -76,7 +76,18 @@ public class Main1 {
 			System.out.println(res);
 		}
 		oper.close();
+
+
+		System.out.println("Début de FullScanDisque Etape 4");
+		TamponTuples tampon = new TamponTuples(3);
+		FullScanDisque_4 p_4 = new FullScanDisque_4(d, tampon);
+		Operateur op_4 = p_4;
+		p_4.open();
+		while ((res = p_4.next()) != null) {
+			System.out.println(res);
+		}
+		System.out.println("Appels a next : " + p_4.getCompteur_next() + ", Tuples : " + p_4.getCompteur_tuples() + ", Blocs : " + p_4.getCompteur_blocs());
+		p_4.close();
 	}
         
-
 }
