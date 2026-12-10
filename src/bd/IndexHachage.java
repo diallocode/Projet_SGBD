@@ -21,13 +21,13 @@ public class IndexHachage {
         map.clear();
         Tuple res = null;
         FullScanDisque tab = new FullScanDisque(r);
-        int pos;
-        int indices = 0;
+        int valeur;
+        int pos_tuples = 0;
         tab.open();
         while ((res = tab.next()) != null) {
-            pos = res.att[this.numAtt];
-            map.computeIfAbsent(pos, list -> new ArrayList<>()).add(indices);
-            indices++;
+            valeur = res.att[this.numAtt];
+            map.computeIfAbsent(valeur, list -> new ArrayList<>()).add(pos_tuples);
+            pos_tuples++;
         }
         tab.close();
 

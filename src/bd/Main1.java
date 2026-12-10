@@ -1,6 +1,8 @@
 package bd;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main1 {
 
@@ -64,6 +66,7 @@ public class Main1 {
 
 
 
+	    // Creation de tableDisque et Exécution de la requête FullScanDisque
 		System.out.println("Début de TableDisque && Fullscandisque");
 		TableDisque d = new TableDisque("fichier", 3);
 		d.randomize(10);
@@ -78,6 +81,8 @@ public class Main1 {
 		oper.close();
 
 
+	    
+		// Exécution de la requête FullScanDisque avec Tampon
 		System.out.println("Début de FullScanDisque Etape 4");
 		TamponTuples tampon = new TamponTuples(3);
 		FullScanDisque_4 p_4 = new FullScanDisque_4(d, tampon);
@@ -88,6 +93,19 @@ public class Main1 {
 		}
 		System.out.println("Appels a next : " + p_4.getCompteur_next() + ", Tuples : " + p_4.getCompteur_tuples() + ", Blocs : " + p_4.getCompteur_blocs());
 		p_4.close();
+
+
+		// Creation d'indexes sur une colonne 
+		System.out.println("Creation d'indexe et RechercheParEgalite");
+		int numColonne = 1;
+		IndexHachage i = new IndexHachage(numColonne,d);
+
+		i.index();
+
+		List<Integer> liste = new ArrayList<>();
+		liste = i.rechercheParEgalite(2);
+
+		System.out.println(liste);
 	}
         
 }
