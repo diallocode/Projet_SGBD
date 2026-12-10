@@ -1,13 +1,13 @@
 package bd;
 
-public class JointureDoubleBoucle implements Operateur{
-	
+public class JointureDoubleBoucle implements Operateur {
+
 	private Operateur opg;
 	private Operateur opd;
 	private int cg;
 	private int cd;
-	private Tuple droit;
-	private Tuple gauche;
+	private Tuple gauche; 
+
 	public JointureDoubleBoucle(Operateur opGauche,
 			Operateur opDroite,
 			int colonneGauche,
@@ -16,67 +16,65 @@ public class JointureDoubleBoucle implements Operateur{
 		this.opd = opDroite;
 		this.cg = colonneGauche;
 		this.cd = colonneDroite;
-		this.droit = null;
 		this.gauche = null;
-						
 	}
-	
 
 	@Override
 	public Tuple next() {
-		
-		
-		if(droit == null){
-			if(gauche != null){
-				this.opd.open();
+		while (true) {
+			
+			if (gauche == null) {
+				gauche = this.opg.next();
+				if (gauche == null) {
+					return null; 
+				}
+				this.opd.open(); 
 			}
-			gauche = this.opg.next();
-		}
-		
-		if(gauche != null) {
-				
-			while((droit = this.opd.next()) != null){
-				int i = 0;
-				if(gauche.att[cg] == droit.att[cd]){
 
+			
+			Tuple droit;
+			while ((droit = this.opd.next()) != null) {
+				if (gauche.att[cg] == droit.att[cd]) {
 					Tuple res = new Tuple(gauche.att.length + droit.att.length);
-					while(i<gauche.att.length){
+					int i = 0;
+					while (i < gauche.att.length) {
 						res.att[i] = gauche.att[i];
-							i++;
+						i++;
 					}
-							
-					int j = 0 ;
-							
-					while(i<gauche.att.length + droit.att.length){
+					int j = 0;
+					while (i < gauche.att.length + droit.att.length) {
 						res.att[i] = droit.att[j];
 						i++;
 						j++;
 					}
-					return res;
+					return res; 
 				}
 			}
-			opd.close();
-		}
-		return null;
-	}
-	
 
+			
+			this.opd.close();
+			gauche = null;
+		}
+	}
 
 	@Override
 	public void open() {
-		this.opd.open();
 		this.opg.open();
-		// this.opd.open();
-		
-		
+		this.gauche = null;
 	}
 
 	@Override
 	public void close() {
-		opd.close();
-		opg.close();
-		// TODO Auto-generated method stub
 		
+		if (gauche != null) {
+			this.opd.close();
+		}
+		this.opg.close();
+		this.gauche = null;
 	}
 
+	@Override
+	public String toString() {
+		return "JointureDoubleBoucle(" + opg + ", " + opd + ", ATT" + cg + "=ATT" + cd + ")";
+	}
 }

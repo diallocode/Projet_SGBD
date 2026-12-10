@@ -49,7 +49,7 @@ public class Main1 {
 		
 	    // Exécution de la requête jointureDoubleBoucle
 		Operateur cpg = t;
-		Operateur cpd = g;
+		Operateur cpd = f;
 		int cg = 3;
 		int cd = 1;
 		JointureDoubleBoucle j = new JointureDoubleBoucle(cpg,cpd,cg,cd);
