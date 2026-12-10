@@ -29,6 +29,9 @@ public class Main1 {
 		}
 		req.close();
 		
+
+
+
 		// Exécution de la requête FullScan de toute la table
 		req = t; // Définition de la requête
 		// Exécution
@@ -38,7 +41,8 @@ public class Main1 {
 			System.out.println(res);
 		}
 		req.close();
-		
+
+
 
 		// Exécution de la requête Projection de toute la table
 		Operateur op = t;
@@ -50,16 +54,20 @@ public class Main1 {
 			System.out.println(res);
 		}
 		p.close();
+
+
 		
 	    // Exécution de la requête jointureDoubleBoucle
+		System.out.println("Début de la jointure double boucle");
 		Operateur cpg = t;
 		Operateur cpd = f;
 		int cg = 3;
 		int cd = 1;
 		JointureDoubleBoucle j = new JointureDoubleBoucle(cpg,cpd,cg,cd);
-		System.out.println("Début de la jointure double boucle");
-		j.open();
-		while((res = j.next())!=null){
+		Operateur jointure = j;
+
+		jointure.open();
+		while((res = jointure.next())!=null){
 			System.out.println(res);
 		}
 	    j.close();
@@ -67,19 +75,33 @@ public class Main1 {
 
 
 	    // Creation de tableDisque et Exécution de la requête FullScanDisque
-		System.out.println("Début de TableDisque && Fullscandisque");
+		System.out.println("Début de TableDisque && Fullscandisque fDisque");
 		TableDisque d = new TableDisque("fichier", 3);
 		d.randomize(10);
 
-		FullScanDisque ar = new FullScanDisque(d);
-		Operateur oper = ar;
-
-		oper.open();
-		while ((res = oper.next()) != null) {
+		
+		FullScanDisque fDisque = new FullScanDisque(d);
+		Operateur opDisque = fDisque;
+		opDisque.open();
+		while ((res = opDisque.next()) != null) {
 			System.out.println(res);
 		}
-		oper.close();
+		opDisque.close();
 
+
+
+		// Exécution de la requête JointureIndex
+		System.out.println("Début de TableDisque && Fullscandisque fDisque1");
+		TableDisque d1 = new TableDisque("fichier_2", 3);
+		d1.randomize(20);
+
+		FullScanDisque fDisque1 = new FullScanDisque(d1);
+		Operateur opDisque1 = fDisque1;
+		opDisque1.open();
+		while ((res = opDisque1.next()) != null) {
+			System.out.println(res);
+		}
+		opDisque1.close();
 
 	    
 		// Exécution de la requête FullScanDisque avec Tampon
@@ -95,17 +117,29 @@ public class Main1 {
 		p_4.close();
 
 
+
+		
 		// Creation d'indexes sur une colonne 
 		System.out.println("Creation d'indexe et RechercheParEgalite");
-		int numColonne = 1;
+		int numColonne = 1;	// A1
 		IndexHachage i = new IndexHachage(numColonne,d);
-
 		i.index();
-
 		List<Integer> liste = new ArrayList<>();
 		liste = i.rechercheParEgalite(2);
-
 		System.out.println(liste);
+
+
+
+		System.out.println("Exécution de la requête JointureIndex");
+		JointureIndex j_Index = new JointureIndex(d, opDisque1, i, numColonne);
+		Operateur op_index = j_Index;
+		
+		op_index.open();
+		while ((res = op_index.next()) != null) {
+			System.out.println(res);
+		}
+		op_index.close();
+
 	}
         
 }
