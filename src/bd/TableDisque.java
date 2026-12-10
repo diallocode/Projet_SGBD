@@ -5,11 +5,13 @@ import java.io.*;
 public class TableDisque {
      private int nbAtt;
      private String name;
+     private int nbTuples;
     
     public TableDisque(String name,int nbAtt) throws FileNotFoundException {
         this.name = name;
         this.nbAtt = nbAtt;
-			
+        this.nbTuples = 0;
+
 	}
 
     public void randomize(int nbTuples){
@@ -29,4 +31,15 @@ public class TableDisque {
 
     }
 
+    public int getnbAtt(){
+        return this.nbAtt;
+        }
+    
+    public String getName(){
+        return this.name;
+        }
+
+    public int getnbTuples(){
+        return this.nbTuples;
+    }
 }
