@@ -126,7 +126,7 @@ public class Main1 {
 		i.index();
 		List<Integer> liste = new ArrayList<>();
 		liste = i.rechercheParEgalite(2);
-		System.out.println(liste);
+		//System.out.println(liste);
 
 
 
@@ -139,6 +139,16 @@ public class Main1 {
 			System.out.println(res);
 		}
 		op_index.close();
+
+		// Teste HachageIndex
+		System.out.println("Début de IndexHachage");
+        IndexHachage in = new IndexHachage(2,d);
+        in.index();
+        System.out.println(in);
+        List<Integer> l = new ArrayList<>();
+        System.out.println("Test de rechercheParEgalité");
+        l = in.rechercheParEgalite(9);
+        System.out.println(l);
 
 	}
         
