@@ -2,6 +2,7 @@
 
 **Binôme :** DIALLO Mamadou Tanou — Nouhou Soumana Abdoul Rachid
 **Langage :** Java (package `bd`), sources dans `src/bd/`
+**Github :** https://github.com/diallocode/Projet_SGBD
 
 Ce document décrit comment compiler et exécuter le projet, les choix de conception, les résultats des expériences, les réponses aux questions de synthèse du sujet, les limites connues et l'usage qui a été fait de l'IA.
 
