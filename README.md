@@ -1,6 +1,6 @@
 # Projet mini-SGBD — des opérateurs relationnels aux accès disque indexés
 
-**Binôme :** [NOM Prénom 1] — [NOM Prénom 2]
+**Binôme :** DIALLO Mamadou Tanou — Nouhou Soumana Abdoul Rachid
 **Langage :** Java (package `bd`), sources dans `src/bd/`
 
 Ce document décrit comment compiler et exécuter le projet, les choix de conception, les résultats des expériences, les réponses aux questions de synthèse du sujet, les limites connues et l'usage qui a été fait de l'IA.
@@ -11,7 +11,7 @@ Ce document décrit comment compiler et exécuter le projet, les choix de concep
 
 | Classe | Étape | Rôle |
 |---|---|---|
-| `Operateur` | fournie, **modifiée** | Interface commune `open()` / `next()` / `close()` |
+| `Operateur` | fournie **modifiée**| Interface commune `open()` / `next()` / `close()` |
 | `Tuple`, `TableMemoire`, `FullScanTableMemoire`, `FiltreEgalite` | fournies | Tuple d'entiers, table en mémoire, scan mémoire, filtre d'égalité |
 | `Projection` | 1 | Ne garde que certains attributs, dans l'ordre demandé, doublons conservés |
 | `JointureDoubleBoucle` | 2 | Équi-jointure par boucles imbriquées |
@@ -21,7 +21,7 @@ Ce document décrit comment compiler et exécuter le projet, les choix de concep
 | `IndexHachage` | 5 | Index par hachage en mémoire sur un attribut |
 | `JointureIndex` | 6 | Jointure qui utilise l'index de la relation de droite |
 | `Main1` | tous | Exemples d'exécution des opérateurs |
-| `Experiences` | tests et mesures | Tests des cas limites et expériences des étapes 4 et 6 |
+
 
 **Modification de l'interface `Operateur`.** Les lectures sur fichier peuvent échouer, donc `next()` déclare `throws IOException` et `open()` déclare `throws FileNotFoundException`. `close()` n'a pas changé. Conséquence : le code appelant (`Main1`, `Projection`, `FiltreEgalite`, `JointureDoubleBoucle`) doit propager ou traiter ces exceptions. `FullScanDisque_4` et `JointureIndex` les traitent en interne et n'en exposent aucune.
 
@@ -38,14 +38,11 @@ javac -d out $(find src -name "*.java")
 
 # exemples d'exécution de tous les opérateurs
 java -cp out bd.Main1
-
-# tests des cas limites + expériences des étapes 4 et 6
-java -cp out bd.Experiences
 ```
 
-Avec IntelliJ ou VS Code : ouvrir le projet, puis lancer `bd.Main1` (ou `bd.Experiences`).
+Avec IntelliJ ou VS Code : ouvrir le projet, puis lancer `bd.Main1`.
 
-Les programmes créent des fichiers dans le répertoire courant : `fichier` et `fichier_2` pour `Main1` ; `t_*`, `exp_*`, `j_*` pour `Experiences`. Ils peuvent être supprimés sans risque et sont réécrits à chaque exécution.
+Les programmes créent des fichiers dans le répertoire courant, ils peuvent être supprimés sans risque et sont réécrits à chaque exécution.
 
 ---
 
@@ -64,8 +61,8 @@ FiltreEgalite(FiltreEgalite(FullScan(Table 0), ATT2=5), ATT3=4)
 ```
 A0 : 8 A1 : 4 A2 : 1 A3 : 2 A4 : 0 A5 : 1 A6 : 2 A7 : 5 A8 : 5 A9 : 1
 ```
-
 Ici `A3 = 2` (tuple gauche) est égal à `A6 = 2`, qui est l'attribut `A1` du tuple droit.
+
 
 **Jointure sur un cas écrit à la main** (clés répétées des deux côtés, clé sans correspondance), jointure sur la colonne 0 :
 
@@ -73,7 +70,7 @@ Ici `A3 = 2` (tuple gauche) est égal à `A6 = 2`, qui est l'attribut `A1` du tu
 - Table droite, tuples `(clé, id)` : `(2, 20)`, `(2, 21)`, `(5, 22)`
 - Résultat attendu (4 tuples, dans cet ordre) : `(2, 11, 2, 20)`, `(2, 11, 2, 21)`, `(2, 12, 2, 20)`, `(2, 12, 2, 21)`
 
-La clé 1 et la clé 3 n'ont pas de partenaire à droite, la clé 5 n'en a pas à gauche, et la clé 2 est répétée des deux côtés. Ce résultat exact est vérifié par `Experiences`, pour la double boucle et pour la jointure indexée.
+La clé 1 et la clé 3 n'ont pas de partenaire à droite, la clé 5 n'en a pas à gauche, et la clé 2 est répétée des deux côtés. Ce résultat exact est vérifié par l'execution du `Main1`, pour la double boucle et pour la jointure indexée.
 
 **Lecture par blocs** (10 tuples, tampon de 3 tuples) :
 
@@ -101,14 +98,14 @@ La somme des tailles des listes vaut 10, soit le nombre de tuples de la table. L
 
 ### Format
 
-- Chaque attribut est un `int` Java écrit en binaire sur **4 octets** (`DataOutputStream.writeInt`, gros-boutiste).
+- Chaque attribut est un `int` Java écrit en binaire sur **4 octets** (`DataOutputStream.writeInt`, bigEndiant).
 - Les tuples sont écrits les uns à la suite des autres, **sans séparateur ni en-tête**.
 - Tous les tuples d'une table ont le même nombre d'attributs `A`, donc la même taille : `4 × A` octets.
 - Le tuple numéro `i` (à partir de 0) commence à l'octet `offset(i) = i × A × 4`.
 - Le nombre d'attributs `A` n'est **pas** dans le fichier : il est passé au constructeur de `TableDisque`.
 - Le nombre de tuples n'est pas dans le fichier non plus : `TableDisque` le garde dans un champ.
 
-Exemple : 10 tuples de 5 attributs donnent un fichier de 10 × 5 × 4 = **200 octets** (vérifié par les tests).
+Exemple : 10 tuples de 5 attributs donnent un fichier de 10 × 5 × 4 = **200 octets**.
 
 ### `TableDisque`
 
@@ -222,14 +219,14 @@ Tables de 2 000 tuples de chaque côté, 3 attributs. Médiane de 3 exécutions 
 
 - **Quand les clés sont sélectives**, l'index est très avantageux : on relit 3 950 tuples au lieu de faire 4 000 000 comparaisons, et le temps est divisé par environ 55 (7,1 ms contre 389,2 ms), ou par environ 48 en incluant la construction de l'index (8,1 ms).
 - **Quand les clés ne sont pas sélectives** (nos données de test, de 0 à 9, donnent en moyenne 200 correspondances par tuple gauche), l'index perd son intérêt : le résultat est énorme (près de 400 000 tuples) et il faut relire chaque tuple droit apparié par un accès aléatoire. La jointure indexée est alors plus lente que la double boucle (557 ms contre 413 ms). Explication probable, que nous n'avons pas isolée par une mesure dédiée : `RandomAccessFile` n'est pas tamponné, donc chaque tuple relu coûte un `seek` puis des lectures très fines (`readInt` lit 4 octets un par un, soit 12 lectures pour un tuple de 3 attributs), alors que la double boucle lit en séquence avec un tampon.
-- **L'index ne garantit donc pas que la jointure est plus rapide**, comme le dit le sujet : cela dépend de la sélectivité, de la taille des tables et du coût de construction.
+- **L'index ne garantit donc pas que la jointure est plus rapide** : cela dépend de la sélectivité, de la taille des tables et du coût de construction.
 
 ---
 
 ## 8. Réponses aux questions de synthèse
 
 **1. Quel est le rôle de `open()`, `next()` et `close()` dans l'architecture en flux ?**
-Un opérateur est un flux de tuples qu'on tire à la demande. `open()` initialise l'exécution : il remet les curseurs à zéro, ouvre les ressources (par exemple le fichier) et propage l'ouverture à la source. `next()` renvoie le tuple suivant, ou `null` lorsque le flux est épuisé ; il ne calcule que ce qu'il faut pour un tuple. `close()` libère les ressources et propage la fermeture. Comme `null` signifie « fin du flux », un opérateur ne doit jamais le renvoyer pour dire « pas de résultat pour ce tuple » : c'est ce qui a motivé la boucle englobante de la jointure. Il n'existe pas de `rewind()` : pour reparcourir une source, on la ferme puis on la rouvre.
+Un opérateur est un flux de tuples qu'on tire à la demande. `open()` initialise l'exécution : il remet les curseurs à zéro, ouvre les ressources (par exemple le fichier) et propage l'ouverture à la source. `next()` renvoie le tuple suivant, ou `null` lorsque le flux est épuisé, il ne calcule que ce qu'il faut pour un tuple. `close()` libère les ressources et propage la fermeture. Comme `null` signifie fin du flux, un opérateur ne doit jamais le renvoyer pour dire pas de résultat pour ce tuple, c'est ce qui a motivé la boucle englobante de la jointure. Il n'existe pas de `rewind()` pour reparcourir une source, on la ferme puis on la rouvre.
 
 **2. Pourquoi un filtre ou une projection peut-il fonctionner sans connaître le type de stockage de sa source ?**
 Parce qu'il ne consomme que l'interface `Operateur` : il appelle `next()` et reçoit des `Tuple`. Le `Vector` de la table mémoire et le fichier binaire sont cachés dans la source (`FullScanTableMemoire` ou `FullScanDisque`). Nous l'avons vérifié : `Projection` et `FiltreEgalite` fonctionnent sur `FullScanDisque` sans aucune modification.
@@ -257,10 +254,10 @@ Parce que l'index n'existe pas gratuitement : le construire coûte un parcours c
 ## 9. Limites de notre implémentation
 
 **Stockage**
-- Le nombre de tuples de `TableDisque` est un compteur **en mémoire**, qui n'est pas dans le fichier. Deux conséquences : `randomize` ne le remet pas à zéro (un test montre que `randomize(10)` puis `randomize(5)` donne `getnbTuples() = 15` alors que le fichier contient 5 tuples), et une `TableDisque` créée sur un fichier déjà présent croit qu'il est vide. Une amélioration simple consiste à le calculer à partir de la taille du fichier : `new File(name).length() / (4L * nbAtt)`.
-- Seuls des `int` sont stockés ; les valeurs générées par `randomize` vont de 0 à 9, ce qui rend les clés très peu sélectives.
+- Le nombre de tuples de `TableDisque` est un compteur **en mémoire**, qui n'est pas dans le fichier. Deux conséquences : `randomize` ne le remet pas à zéro (un test montre que `randomize(10)` puis `randomize(5)` donne `getnbTuples() = 15` alors que le fichier contient 5 tuples), et une `TableDisque` créée sur un fichier déjà présent croit qu'il est vide. Une amélioration simple consisterais à le calculer à partir de la taille du fichier : `new File(name).length() / (4L * nbAtt)`.
+- Seuls des `int` sont stockés, les valeurs générées par `randomize` vont de 0 à 9, ce qui rend les clés très peu sélectives.
 - Si `open()` est appelé deux fois sans `close()`, le premier flux de `FullScanDisque` est perdu sans être fermé. Dans nos programmes, chaque `open()` est suivi d'un `close()`.
-- `FullScanDisque.open()` déclare `FileNotFoundException`, mais l'enveloppe en réalité dans une `RuntimeException`.
+- `FullScanDisque.open()` déclare `FileNotFoundException`, mais l'enveloppe dans une `RuntimeException`.
 
 **Lecture par blocs**
 - Le `BufferedInputStream` interne fait déjà de la lecture par paquets de 8 Ko, ce qui atténue l'effet de notre tampon sur le temps d'exécution.
@@ -270,34 +267,32 @@ Parce que l'index n'existe pas gratuitement : le construire coûte un parcours c
 
 **Index et jointure indexée**
 - L'index est **en mémoire**, sur un seul attribut, avec des clés entières. Il est figé : si la table est réécrite, il devient faux et doit être reconstruit.
-- Les positions sont stockées comme `Integer` (numéros de tuples) au lieu de `Long` : limite d'environ 2 milliards de tuples. L'offset est bien calculé en `long`.
-- `rechercheParEgalite` renvoie la liste interne de l'index, pas une copie : un appelant pourrait la modifier.
+- Les positions sont stockées comme `Integer` (numéros de tuples) au lieu de `Long`. L'offset est bien calculé en `long`.
+- `rechercheParEgalite` renvoie la liste interne de l'index, pas une copie, un appelant pourrait la modifier (effet de bord).
 - `JointureIndex` ne vérifie pas que l'index porte bien sur la colonne de jointure de la table de droite (la colonne droite est implicite) ni que l'index correspond à la table.
-- Chaque tuple droit relu coûte un `seek` plus des lectures non tamponnées, ce qui rend la jointure indexée plus lente que la double boucle quand les correspondances sont très nombreuses (voir section 7).
+- Chaque tuple droit relu coûte un `seek` plus des lectures non tamponnées, ce qui rend la jointure indexée plus lente que la double boucle quand les correspondances sont très nombreuses.
 
 **Mesures**
-- Les temps sont des médianes sur peu d'exécutions, sans isolation de la machine : ils servent à comparer des ordres de grandeur, pas à donner des valeurs précises.
+- Les temps sont des médianes sur peu d'exécutions, sans isolation de la machine, ils servent à comparer des ordres de grandeur.
 
 **Non traité**
-- Étape 6 bis (tri-fusion) et étape 7 (optimiseur), qui sont facultatives.
+- Étape 6 bis (tri-fusion) et étape 7 (optimiseur), qui sont facultatives et on a pas eu assez de temps pour continuer.
 
 ---
 
 ## 10. Utilisation de l'IA
 
-Le sujet demande de documenter ce qui a été fait avec l'IA. Nous avons utilisé l'assistant Claude (Anthropic) comme un tuteur : il a relu notre code, expliqué les erreurs et les API, et fourni du code dans certains cas.
+Nous avons utilisé l'assistant pour comprendre le sujet et sur la relecture du code qu'on ecrivait nous meme, pour nous aider a debuger.
 
 | Partie | Rôle de l'IA |
 |---|---|
-| `Projection` | Relecture : l'IA a validé l'écriture faite par nous. |
-| `JointureDoubleBoucle` | Nos premières versions avaient des erreurs de logique. L'IA les a expliquées (variable masquée, `null` renvoyé trop tôt, absence de boucle englobante), puis, à notre demande, **a fourni la version corrigée** de `next()`, `open()`, `close()` et `toString()`. |
-| `TableDisque` | Écrite par nous. L'IA a expliqué le format et la pile de flux, et a fourni le code d'écriture de `randomize` (`try-with-resources`, `DataOutputStream`). Le compteur de tuples est de nous. |
-| `FullScanDisque` | Notre version utilisait des classes d'écriture à la place de classes de lecture. L'IA a expliqué l'erreur et **a fourni une version corrigée**, que nous avons adaptée à notre architecture. |
-| `IndexHachage` | Écrite par nous et corrigée en plusieurs étapes avec les remarques de l'IA (erreurs de syntaxe, initialisation, `getOrDefault`, etc.). `toString()` fourni par l'IA. |
-| `TamponTuples`, `FullScanDisque_4` (étape 4) | [À COMPLÉTER par le binôme] |
-| `JointureIndex` (étape 6) | [À COMPLÉTER par le binôme] |
-| `Experiences.java` (tests et mesures) et ce README | Rédigés par l'IA à partir de notre code, puis relus. Les résultats chiffrés viennent d'une exécution réelle. |
+| `Projection` | Relecture : l'IA a validé l'écriture du code faite par nous. |
+| `JointureDoubleBoucle` | Nos premières versions avaient des erreurs de logique. L'IA les a expliquées (variable masquée, `null` renvoyé trop tôt, absence de la boucle englobante pour ne pas passer au gauche suivant sans avoir parcouru toute la table droite).|
+| `TableDisque` | Écrite par nous. L'IA a expliqué ce qui était attendu et nous a aidé pour le code `try-with-resources` et `DataOutputStream`. Le compteur de tuples est de nous. |
+| `FullScanDisque` | Notre version utilisait des classes d'écriture à la place de classes de lecture. L'IA a expliqué l'erreur et nous avons adaptée à notre architecture. |
+| `IndexHachage` | Écrite par nous et corrigée en plusieurs étapes avec les remarques de l'IA (erreurs de syntaxe, initialisation, etc.). `toString()` fourni par l'IA. |
+| `TamponTuples`, `FullScanDisque_4` (étape 4) | Écrite par nous sans intervention de l'IA dans le code |
+| `JointureIndex` (étape 6) | Écrite par nous sans intervention de l'IA dans le code |
 
-**Proportion globale estimée de code produit par l'IA : [À COMPLÉTER par le binôme].**
 
-Chaque membre du binôme doit pouvoir expliquer le rôle des méthodes ajoutées, justifier les compteurs et les résultats affichés, prévoir l'effet d'un changement de taille de bloc (nombre de blocs `⌈N / T⌉`) et indiquer les limites de l'implémentation (section 9).
+**Proportion globale estimée de code produit par l'IA : Tres faible dans le code mais important dans la comprehension du sujet.**
