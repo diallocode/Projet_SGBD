@@ -282,7 +282,8 @@ Parce que l'index n'existe pas gratuitement : le construire coûte un parcours c
 
 ## 10. Utilisation de l'IA
 
-Nous avons utilisé l'assistant pour comprendre le sujet et sur la relecture du code qu'on ecrivait nous meme, pour nous aider a debuger.
+Nous avons utilisé l'assistant pour comprendre le sujet et sur la rélecture de notre code et nous aidé a debuger pour gagner en temps.
+Il nous a également aide dans la redaction de ce readme.
 
 | Partie | Rôle de l'IA |
 |---|---|
